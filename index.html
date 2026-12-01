@@ -130,37 +130,24 @@
 </head>
 <body>
 
-  <!-- Hidden Audio Players -->
-  <audio id="loverMusic" loop preload="auto">
-    <source src="Lover.mp3" type="audio/mpeg" />
-  </audio>
-
-  <audio id="birthdayMusic" loop preload="auto">
-    <source src="Birthday.mp3" type="audio/mpeg" />
-  </audio>
-
   <div class="card" id="card">
     <img class="bunny-gif" id="mainGif" src="start.gif" alt="Cute character" />
     <h1 id="headline">Would you LOVE to remain as my EMERGENCY CONTACT even for 2027?</h1>
     <p id="subtext">Please choose carefully...</p>
 
-    <!-- Stage 1 Buttons: Emergency Contact -->
     <div class="btn-group" id="stage1Btns">
       <button id="yesBtn" class="pink-btn">Yes</button>
       <button id="noBtn" class="gray-btn">No</button>
     </div>
 
-    <!-- Stage 2 Button: Continue to Birthday -->
     <div class="btn-group hidden" id="stage2Btns">
       <button id="toBirthdayBtn" class="pink-btn">Next →</button>
     </div>
 
-    <!-- Stage 3 Button: Continue to Final Question -->
     <div class="btn-group hidden" id="stage3Btns">
       <button id="toFinalQBtn" class="pink-btn">One last question →</button>
     </div>
 
-    <!-- Stage 4 Buttons: Chiku vs Surprise -->
     <div class="btn-group hidden" id="stage4Btns">
       <button id="chikuBtn" class="pink-btn">Your CHIKU</button>
       <button id="surpriseBtn" class="gray-btn">the Surprise</button>
@@ -168,11 +155,21 @@
   </div>
 
   <script>
+    // Direct Audio objects matching your exact GitHub repository filenames
+    const loverMusic = new Audio('Lover.mp3');
+    loverMusic.loop = true;
+
+    const birthdayMusic = new Audio('Birthday.mp3');
+    birthdayMusic.loop = true;
+
+    let currentStage = 1;
+    let audioUnlocked = false;
+    let heartsStarted = false;
+    let stage1Answered = false;
+
     const mainGif = document.getElementById('mainGif');
     const headline = document.getElementById('headline');
     const subtext = document.getElementById('subtext');
-    const loverMusic = document.getElementById('loverMusic');
-    const birthdayMusic = document.getElementById('birthdayMusic');
 
     const stage1Btns = document.getElementById('stage1Btns');
     const stage2Btns = document.getElementById('stage2Btns');
@@ -186,9 +183,26 @@
     const chikuBtn = document.getElementById('chikuBtn');
     const surpriseBtn = document.getElementById('surpriseBtn');
 
-    let activeTrack = loverMusic;
-    let heartsStarted = false;
-    let stage1Answered = false;
+    // Unlock audio on first genuine click or tap anywhere on the page
+    function unlockAndPlayAudio() {
+      if (!audioUnlocked) {
+        audioUnlocked = true;
+        // Prime birthdayMusic silently so browsers allow switching later
+        birthdayMusic.play().then(() => {
+          birthdayMusic.pause();
+          birthdayMusic.currentTime = 0;
+        }).catch(() => {});
+      }
+
+      if (currentStage < 3 && loverMusic.paused) {
+        loverMusic.play().catch(() => {});
+      } else if (currentStage >= 3 && birthdayMusic.paused) {
+        birthdayMusic.play().catch(() => {});
+      }
+    }
+
+    document.addEventListener('click', unlockAndPlayAudio);
+    document.addEventListener('touchstart', unlockAndPlayAudio);
 
     function launchConfetti() {
       const colors = ['#ff4d6d', '#ffbe0b', '#3a86ff', '#8338ec', '#ff758f', '#06d6a0'];
@@ -203,16 +217,6 @@
         setTimeout(() => piece.remove(), 4000);
       }
     }
-
-    function ensureMusicPlaying() {
-      if (activeTrack.paused) {
-        activeTrack.play().catch(() => {});
-      }
-    }
-
-    window.addEventListener('load', ensureMusicPlaying);
-    document.body.addEventListener('click', ensureMusicPlaying);
-    document.body.addEventListener('touchstart', ensureMusicPlaying);
 
     function spawnFloatingHearts() {
       if (heartsStarted) return;
@@ -229,6 +233,7 @@
       }, 280);
     }
 
+    // Automatically switch to sad.gif after 3 seconds even if he hasn't clicked No
     setTimeout(() => {
       if (!stage1Answered) {
         mainGif.src = "sad.gif";
@@ -261,7 +266,6 @@
 
     function handleNoDodge() {
       if (stage1Answered) return;
-      ensureMusicPlaying();
       mainGif.src = "sad.gif";
 
       const msgIndex = Math.min(dodgeCount, sadMessages.length - 1);
@@ -277,12 +281,16 @@
     noBtn.addEventListener('mouseover', handleNoDodge);
     noBtn.addEventListener('touchstart', (e) => {
       e.preventDefault();
+      unlockAndPlayAudio();
       handleNoDodge();
     });
 
+    // Stage 1 -> Stage 2: He clicks "Yes"
     yesBtn.addEventListener('click', () => {
       stage1Answered = true;
-      ensureMusicPlaying();
+      currentStage = 2;
+      unlockAndPlayAudio();
+
       mainGif.src = "happy.gif";
       headline.textContent = "Yay!! Contract renewed for 2027! 🎉";
       subtext.textContent = "No cancellations or refunds allowed ❤️ Thank you for always being my safe place. Here’s to 2027 together!";
@@ -295,10 +303,12 @@
       spawnFloatingHearts();
     });
 
+    // Stage 2 -> Stage 3: Switch to Birthday music & birthday.jpeg
     toBirthdayBtn.addEventListener('click', () => {
+      currentStage = 3;
       loverMusic.pause();
       loverMusic.currentTime = 0;
-      activeTrack = birthdayMusic;
+      birthdayMusic.currentTime = 0;
       birthdayMusic.play().catch(() => {});
 
       mainGif.src = "birthday.jpeg";
@@ -311,7 +321,9 @@
       launchConfetti();
     });
 
+    // Stage 3 -> Stage 4: Final Question
     toFinalQBtn.addEventListener('click', () => {
+      currentStage = 4;
       mainGif.src = "start.gif";
       headline.textContent = "What do you LOVE the most?";
       subtext.textContent = "Choose wisely... 👀";
@@ -322,12 +334,3 @@
 
     let chikuScale = 1;
     function handleSurpriseDodge() {
-      chikuScale = Math.min(chikuScale + 0.22, 2.8);
-      chikuBtn.style.transform = `scale(${chikuScale})`;
-      subtext.textContent = "Nice try! Look at the pink button 😉";
-      moveButtonRandomly(surpriseBtn);
-    }
-
-    surpriseBtn.addEventListener('mouseover', handleSurpriseDodge);
-    surpriseBtn.addEventListener('touchstart', (e) => {
-      e.preventDefault();
