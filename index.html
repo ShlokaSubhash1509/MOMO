@@ -130,12 +130,13 @@
 </head>
 <body>
 
+  <!-- Hidden Audio Players -->
   <audio id="loverMusic" loop preload="auto">
-    <source src="lover.mp3" type="audio/mpeg" />
+    <source src="Lover.mp3" type="audio/mpeg" />
   </audio>
 
   <audio id="birthdayMusic" loop preload="auto">
-    <source src="birthday.mp3" type="audio/mpeg" />
+    <source src="Birthday.mp3" type="audio/mpeg" />
   </audio>
 
   <div class="card" id="card">
@@ -143,19 +144,23 @@
     <h1 id="headline">Would you LOVE to remain as my EMERGENCY CONTACT even for 2027?</h1>
     <p id="subtext">Please choose carefully...</p>
 
+    <!-- Stage 1 Buttons: Emergency Contact -->
     <div class="btn-group" id="stage1Btns">
       <button id="yesBtn" class="pink-btn">Yes</button>
       <button id="noBtn" class="gray-btn">No</button>
     </div>
 
+    <!-- Stage 2 Button: Continue to Birthday -->
     <div class="btn-group hidden" id="stage2Btns">
       <button id="toBirthdayBtn" class="pink-btn">Next →</button>
     </div>
 
+    <!-- Stage 3 Button: Continue to Final Question -->
     <div class="btn-group hidden" id="stage3Btns">
       <button id="toFinalQBtn" class="pink-btn">One last question →</button>
     </div>
 
+    <!-- Stage 4 Buttons: Chiku vs Surprise -->
     <div class="btn-group hidden" id="stage4Btns">
       <button id="chikuBtn" class="pink-btn">Your CHIKU</button>
       <button id="surpriseBtn" class="gray-btn">the Surprise</button>
@@ -296,7 +301,7 @@
       activeTrack = birthdayMusic;
       birthdayMusic.play().catch(() => {});
 
-      mainGif.src = "birthday.gif";
+      mainGif.src = "birthday.jpeg";
       headline.textContent = "HAPPY 25th BIRTHDAY MOMO !! 🎂🎉";
       subtext.textContent = "Love you so much, missing you more today 🥺";
 
@@ -326,9 +331,3 @@
     surpriseBtn.addEventListener('mouseover', handleSurpriseDodge);
     surpriseBtn.addEventListener('touchstart', (e) => {
       e.preventDefault();
-      handleSurpriseDodge();
-    });
-
-    chikuBtn.addEventListener('click', () => {
-      mainGif.src = "happy.gif";
-      headline.textContent = "I knew it!! Your CHIKU loves you most! 🥰❤️";
