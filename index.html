@@ -1,0 +1,335 @@
+cat << 'EOF' > ~/Downloads/MOMO2/index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy 25th Birthday Momo ❤️</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+      overflow: hidden;
+      text-align: center;
+      position: relative;
+    }
+
+    .card {
+      background: white;
+      padding: 2.5rem 2.25rem;
+      border-radius: 24px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+      max-width: 460px;
+      width: 90%;
+      z-index: 5;
+      position: relative;
+    }
+
+    .bunny-gif {
+      width: 190px;
+      height: 190px;
+      object-fit: contain;
+      margin-bottom: 1rem;
+      border-radius: 16px;
+    }
+
+    h1 {
+      color: #333;
+      font-size: 1.6rem;
+      line-height: 1.35;
+      margin-bottom: 0.75rem;
+    }
+
+    p {
+      color: #666;
+      margin-bottom: 1.75rem;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      min-height: 24px;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      min-height: 55px;
+    }
+
+    button {
+      padding: 0.85rem 1.8rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .pink-btn {
+      background-color: #ff4d6d;
+      color: white;
+      box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4);
+      z-index: 10;
+    }
+
+    .pink-btn:hover {
+      background-color: #ff2a51;
+    }
+
+    .gray-btn {
+      background-color: #e9ecef;
+      color: #495057;
+      position: relative;
+      z-index: 20;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .floating-heart {
+      position: fixed;
+      bottom: -40px;
+      font-size: 1.8rem;
+      pointer-events: none;
+      animation: floatUp 4s linear forwards;
+      z-index: 2;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-110vh) scale(1.4); opacity: 0; }
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -15px;
+      width: 10px;
+      height: 14px;
+      pointer-events: none;
+      animation: confettiFall 3.2s linear forwards;
+      z-index: 40;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="loverMusic" loop preload="auto">
+    <source src="lover.mp3" type="audio/mpeg" />
+  </audio>
+
+  <audio id="birthdayMusic" loop preload="auto">
+    <source src="birthday.mp3" type="audio/mpeg" />
+  </audio>
+
+  <div class="card" id="card">
+    <img class="bunny-gif" id="mainGif" src="start.gif" alt="Cute character" />
+    <h1 id="headline">Would you LOVE to remain as my EMERGENCY CONTACT even for 2027?</h1>
+    <p id="subtext">Please choose carefully...</p>
+
+    <div class="btn-group" id="stage1Btns">
+      <button id="yesBtn" class="pink-btn">Yes</button>
+      <button id="noBtn" class="gray-btn">No</button>
+    </div>
+
+    <div class="btn-group hidden" id="stage2Btns">
+      <button id="toBirthdayBtn" class="pink-btn">Next →</button>
+    </div>
+
+    <div class="btn-group hidden" id="stage3Btns">
+      <button id="toFinalQBtn" class="pink-btn">One last question →</button>
+    </div>
+
+    <div class="btn-group hidden" id="stage4Btns">
+      <button id="chikuBtn" class="pink-btn">Your CHIKU</button>
+      <button id="surpriseBtn" class="gray-btn">the Surprise</button>
+    </div>
+  </div>
+
+  <script>
+    const mainGif = document.getElementById('mainGif');
+    const headline = document.getElementById('headline');
+    const subtext = document.getElementById('subtext');
+    const loverMusic = document.getElementById('loverMusic');
+    const birthdayMusic = document.getElementById('birthdayMusic');
+
+    const stage1Btns = document.getElementById('stage1Btns');
+    const stage2Btns = document.getElementById('stage2Btns');
+    const stage3Btns = document.getElementById('stage3Btns');
+    const stage4Btns = document.getElementById('stage4Btns');
+
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const toBirthdayBtn = document.getElementById('toBirthdayBtn');
+    const toFinalQBtn = document.getElementById('toFinalQBtn');
+    const chikuBtn = document.getElementById('chikuBtn');
+    const surpriseBtn = document.getElementById('surpriseBtn');
+
+    let activeTrack = loverMusic;
+    let heartsStarted = false;
+    let stage1Answered = false;
+
+    function launchConfetti() {
+      const colors = ['#ff4d6d', '#ffbe0b', '#3a86ff', '#8338ec', '#ff758f', '#06d6a0'];
+      for (let i = 0; i < 80; i++) {
+        const piece = document.createElement('div');
+        piece.classList.add('confetti-piece');
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (Math.random() * 1.5 + 2) + 's';
+        piece.style.animationDelay = (Math.random() * 0.4) + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4000);
+      }
+    }
+
+    function ensureMusicPlaying() {
+      if (activeTrack.paused) {
+        activeTrack.play().catch(() => {});
+      }
+    }
+
+    window.addEventListener('load', ensureMusicPlaying);
+    document.body.addEventListener('click', ensureMusicPlaying);
+    document.body.addEventListener('touchstart', ensureMusicPlaying);
+
+    function spawnFloatingHearts() {
+      if (heartsStarted) return;
+      heartsStarted = true;
+      const hearts = ['❤️', '💖', '💕', '🥰', '💗'];
+      setInterval(() => {
+        const heart = document.createElement('div');
+        heart.classList.add('floating-heart');
+        heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 5000);
+      }, 280);
+    }
+
+    setTimeout(() => {
+      if (!stage1Answered) {
+        mainGif.src = "sad.gif";
+        subtext.textContent = "Why are you hesitating?! 🥺";
+      }
+    }, 3000);
+
+    const sadMessages = [
+      "Are you sure?? 🥺",
+      "Wait, think again!!",
+      "You're breaking my heart 😭",
+      "Okay now you're just being mean...",
+      "Just press Yes!! 💔"
+    ];
+    let dodgeCount = 0;
+    let yesScale = 1;
+
+    function moveButtonRandomly(btn) {
+      const padding = 20;
+      const maxX = window.innerWidth - btn.offsetWidth - padding;
+      const maxY = window.innerHeight - btn.offsetHeight - padding;
+
+      const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
+      const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+
+      btn.style.position = 'fixed';
+      btn.style.left = `${randomX}px`;
+      btn.style.top = `${randomY}px`;
+    }
+
+    function handleNoDodge() {
+      if (stage1Answered) return;
+      ensureMusicPlaying();
+      mainGif.src = "sad.gif";
+
+      const msgIndex = Math.min(dodgeCount, sadMessages.length - 1);
+      subtext.textContent = sadMessages[msgIndex];
+
+      yesScale = Math.min(yesScale + 0.12, 2.0);
+      yesBtn.style.transform = `scale(${yesScale})`;
+
+      moveButtonRandomly(noBtn);
+      dodgeCount++;
+    }
+
+    noBtn.addEventListener('mouseover', handleNoDodge);
+    noBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      handleNoDodge();
+    });
+
+    yesBtn.addEventListener('click', () => {
+      stage1Answered = true;
+      ensureMusicPlaying();
+      mainGif.src = "happy.gif";
+      headline.textContent = "Yay!! Contract renewed for 2027! 🎉";
+      subtext.textContent = "No cancellations or refunds allowed ❤️ Thank you for always being my safe place. Here’s to 2027 together!";
+      
+      noBtn.classList.add('hidden');
+      stage1Btns.classList.add('hidden');
+      stage2Btns.classList.remove('hidden');
+
+      launchConfetti();
+      spawnFloatingHearts();
+    });
+
+    toBirthdayBtn.addEventListener('click', () => {
+      loverMusic.pause();
+      loverMusic.currentTime = 0;
+      activeTrack = birthdayMusic;
+      birthdayMusic.play().catch(() => {});
+
+      mainGif.src = "birthday.gif";
+      headline.textContent = "HAPPY 25th BIRTHDAY MOMO !! 🎂🎉";
+      subtext.textContent = "Love you so much, missing you more today 🥺";
+
+      stage2Btns.classList.add('hidden');
+      stage3Btns.classList.remove('hidden');
+
+      launchConfetti();
+    });
+
+    toFinalQBtn.addEventListener('click', () => {
+      mainGif.src = "start.gif";
+      headline.textContent = "What do you LOVE the most?";
+      subtext.textContent = "Choose wisely... 👀";
+
+      stage3Btns.classList.add('hidden');
+      stage4Btns.classList.remove('hidden');
+    });
+
+    let chikuScale = 1;
+    function handleSurpriseDodge() {
+      chikuScale = Math.min(chikuScale + 0.22, 2.8);
+      chikuBtn.style.transform = `scale(${chikuScale})`;
+      subtext.textContent = "Nice try! Look at the pink button 😉";
+      moveButtonRandomly(surpriseBtn);
+    }
+
+    surpriseBtn.addEventListener('mouseover', handleSurpriseDodge);
+    surpriseBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      handleSurpriseDodge();
+    });
+
+    chikuBtn.addEventListener('click', () => {
+      mainGif.src = "happy.gif";
+      headline.textContent = "I knew it!! Your CHIKU loves you most! 🥰❤️";
